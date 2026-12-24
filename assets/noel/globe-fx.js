@@ -158,7 +158,7 @@
   cabin(.251,-.49,.045);
   // Saplings along the path and a low snow-capped split-rail fence.
   for(let i=0;i<6;i++){
-    const x=.305+i*.092,z=.47-.045*i,y=floor(x,z);
+    const x=.369+i*.082,z=.47-.045*i,y=floor(x,z);
     box(x,y+.066,z,.024,.15,.028,0x693629);
     oval(x,y+.143,z,.023,.011,.023,snow);
     if(i<5){
@@ -199,38 +199,110 @@
   for(const [x,z,h] of [[-.79,-.24,.68],[-.52,-.37,.666],[-.31,-.22,.46],[-.11,-.4,.52],[.69,-.21,.82],[.85,.04,.62],[.59,.26,.44],[-.7,.31,.53],[-.84,.50,.41]])
     fir(x,z,h,true);
   // Lantern and two figures looking out at the northern lights.
-  const ly=floor(-.445,.39);
-  cone(-.445,ly,.39,.044,.024,.043,dark);
-  cone(-.445,ly,.39,.012,.009,.34,dark);
-  cone(-.445,ly+.32,.39,.026,.037,.083,0xffd47c,6,0,1.7);
-  for(const s of [-1,1])box(-.445+s*.031,ly+.36,.399,.006,.092,.012,dark,-s*.13);
-  cone(-.445,ly+.4,.39,.064,.009,.059,dark,8);
-  cone(-.445,ly+.411,.39,.058,.009,.054,snow,8);
-  lamp(-.445,ly+.363,.426,.36);
-  function person(x,h,coat,hat,scarf,s){
-    const z=.415,y=floor(x,z),H=y+h;
-    for(const side of [-1,1]){
-      box(x+side*.022,y+.055,z,.033,.11,.042,dark);
-      oval(x+side*.022,y+.017,z+.006,.024,.018,.037,0x331e24);
-      box(x+side*.054,H-.152,z,.029,.105,.046,coat,side*.42);
-      oval(x+side*.073,H-.198,z,.016,.022,.02,scarf);
+  const ly=floor(-.632,.39);
+  cone(-.632,ly,.39,.044,.024,.043,dark);
+  cone(-.632,ly,.39,.012,.009,.34,dark);
+  cone(-.632,ly+.32,.39,.026,.037,.083,0xffd47c,6,0,1.7);
+  for(const s of [-1,1])box(-.632+s*.031,ly+.36,.399,.006,.092,.012,dark,-s*.13);
+  cone(-.632,ly+.4,.39,.064,.009,.059,dark,8);
+  cone(-.632,ly+.411,.39,.058,.009,.054,snow,8);
+  lamp(-.632,ly+.363,.426,.36);
+  // Four little portraits face the glass. Coordinates are relative to the snow.
+  const cream=0xffe9bd, cocoa=0x32192a, blush=0xf17b7c, fur=0xb76329;
+  function eyes(x,y,z,gap,r) {
+    for (const side of [-1,1]) {
+      const cx=x+side*gap;
+      oval(cx,y,z,r,1.26*r,.58*r,0x140f1c);
+      oval(cx-r*.28,y+r*.46,z+r*.54,r*.36,r*.36,r*.15,snow,1.4);
     }
-    cone(x,y+.064,z,s===1?.074:.059,.038,h-.158,coat);
-    oval(x,H-.061,z,.052,.056,.051,0x442528);
-    if(s===1)oval(x-.019,H-.098,z+.024,.049,.056,.031,0x522629);
-    cone(x,H-.111,z,.056,.057,.031,scarf);
-    box(x-.014,H-.152,z+.055,.029,.104,.014,scarf,-.21);
-    for(let j=0;j<3;j++)box(x-.022+j*.002,H-.194+.01*j,z+.064,.029,.004,.003,coat,-.21);
-    for(let j=0;j<6;j++)oval(x-.043+.016*j,y+.07,z+.036,.011,.006,.012,scarf);
-    oval(x,H-.035,z,.057,.048,.057,hat);
-    cone(x,H-.057,z,.061,.061,.024,hat);
-    for(let i=-5;i<=5;i++)box(x+.011*i,H-.046,z+Math.sqrt(.0038-.000121*i*i),.003,.021,.004,snow);
-    oval(x,H+.016,z,.021,.022,.021,snow);
   }
-  person(-.265,.298,0xd42745,0xffe9bc,0xffce86,1);
-  person(-.128,.342,0x124744,0xb62b38,0xe8b364,-1);
+  function smile(x,y,z) {
+    for(let i=-3;i<=3;i++)oval(x+i*.0048,y+i*i*.00091,z,.0048,.0048,.005,0x591e28);
+  }
+  function person(x,h,girl) {
+    const z=.35,y=floor(x,z),f=y+h;
+    const coat=girl?0xc3123c:0x075956, wool=girl?0xffedc7:0xbf1732;
+    const hair=girl?0x572425:0x251421, scarf=girl?cream:0xf9b43c;
+    for(const s of [-1,1]){
+      const xx=x+s*.038;
+      oval(xx,y+.046,z,.025,.048,.026,0x33273b);
+      oval(xx,y+.026,z+.015,.033,.029,.044,0x4e2221);
+      cone(xx,y+.041,z,.032,.032,.013,cream);
+      oval(x+s*.079,y+.14,z,.03,.056,.036,coat);
+      const together=(s>0)===girl;
+      oval(x+s*(together?.104:.088),y+(together?.128:.102),z+.024,.026,.026,.03,wool);
+    }
+    cone(x,y+.06,z,.084,.062,h-.133,coat,20);
+    cone(x,y+.058,z,.085,.085,.016,girl?cream:0x0a3936,20);
+    for(let j=0;j<2;j++)oval(x+.009,y+.1+j*.041,z+.08,.008,.008,.006,0xffc344,1.4);
+    oval(x,f-.089,z,.088,.029,.084,scarf);
+    box(x-.036,f-.128,z+.079,.036,.078,.015,scarf,-.22);
+    box(x-.043,f-.154,z+.09,.036,.009,.006,coat,-.22);
+    // Hair behind the ears and rounded fringe over the forehead.
+    oval(x,f+.004,z-.009,.116,.112,.099,hair);
+    for(const s of [-1,1]){
+      if(girl)oval(x+s*.092,f-.067,z+.008,.033,.088,.048,hair);
+      oval(x+s*.101,f-.014,z+.023,.02,.024,.021,0xfda87e);
+    }
+    oval(x,f-.008,z+.028,.102,.091,.084,0xffc492);
+    for(const s of [-1,1]){
+      oval(x+s*.089,f+.029,z+.061,.022,.048,.023,hair);
+      oval(x+s*.066,f-.035,z+.09,.02,.011,.009,blush);
+    }
+    for(let j=-2;j<=2;j++){
+      const drop=girl?.012*Math.cos(j*1.45):.012*Math.sin(j*2.2);
+      oval(x+j*.033,f+.058+drop,z+.081-.005*j*j,.027,.034,.021,hair);
+    }
+    eyes(x,f-.014,z+.106,.039,.014);
+    smile(x,f-.044,z+.107);
+    // Rolled hat with contrasting rib knit and a snowy pompom.
+    oval(x,f+.078,z,.116,.078,.103,wool);
+    cone(x,f+.052,z,.125,.122,.048,wool,24);
+    for(let i=-7;i<=7;i++){
+      const a=i*.19;
+      oval(x+.121*Math.sin(a),f+.075,z+.123*Math.cos(a),.009,.019,.008,girl?0xf7d199:0xdd3542);
+    }
+    oval(x+(girl?-.027:.028),f+.16,z,.036,.036,.036,cream);
+  }
+  function pet(x,cat){
+    const z=cat?.436:.323,y=floor(x,z),f=y+.16,side=cat?1:-1;
+    const coat=cat?0xf69634:0xffdc9b;
+    oval(x,y+.071,z,.061,.071,.059,coat);
+    oval(x,y+.064,z+.024,.044,.053,.042,cream);
+    // Seated haunches, paws and a curled tail.
+    for(let j=0;j<8;j++){
+      const u=j/7;
+      oval(x+side*(.048+.052*Math.sin(u*1.9)),y+.025+.09*u*u,z-.015,.019,.024,.021,j>5?cream:coat);
+    }
+    for(const s of [-1,1]){
+      oval(x+s*.047,y+.033,z,.028,.031,.037,coat);
+      oval(x+s*.025,y+.022,z+.04,.021,.022,.033,cream);
+    }
+    cone(x,y+.086,z,.056,.053,.023,cat?0xc71434:0x066962);
+    oval(x,y+.088,z+.064,.011,.011,.01,0xffc441,1.4);
+    oval(x,f,z,.083,.07,.073,coat);
+    for(const s of [-1,1]){
+      if(cat){
+        cone(x+s*.052,f+.028,z,.036,.003,.07,coat,8);
+        face([x+s*.03,f+.049,z+.035],[x+s*.074,f+.042,z+.035],[x+s*.053,f+.083,z+.016],blush);
+        box(x+s*.016,f+.049,z+.052,.009,.021,.009,fur,s*.17);
+        for(const d of [-1,1])box(x+s*.072,f-.023+d*.009,z+.052,.05,.004,.005,cream,s*d*.21);
+      }else{
+        oval(x+s*.073,f-.005,z+.012,.027,.059,.043,fur);
+      }
+    }
+    if(!cat)oval(x-.032,f+.008,z+.053,.031,.033,.018,fur);
+    eyes(x,f,z+.068,.031,.011);
+    oval(x,f-.026,z+.064,.035,.023,.019,cream);
+    oval(x,f-.017,z+.081,.012,.009,.007,cat?0x9c3543:cocoa);
+    if(!cat)oval(x,f-.044,z+.079,.01,.013,.006,0xef6375);
+  }
+  person(-.218,.28,true);
+  person(.018,.308,false);
+  pet(-.418,false);
+  pet(.215,true);
   for(let i=0;i<14;i++){
-    const z=.17+i*.053,x=.14+.12*Math.sin(i*.42)+.028*(i%2?1:-1);
+    const z=.17+i*.053,x=.108+.091*Math.sin(i*.42)+.028*(i%2?1:-1);
     oval(x,floor(x,z),z,.018,.004,.029,0x91aeba);
   }
   const screenVS = `#version 300 es
@@ -318,20 +390,29 @@
     in vec3 world;
     out vec4 color;
     void main(){
-      float lan=distance(world,vec3(-.445,-.26,.445));
+      float lan=distance(world,vec3(-.632,-.26,.445));
       float cabin=distance(world,vec3(.34,-.34,.16));
       float warm=exp(-lan*5.)*1.65+exp(-cabin*4.45)*1.3;
       vec3 c=tint+vec3(1.,.48,.135)*warm*(.49+.025*sin(5.*t));
       // Pool of lamplight and contact shadows on the snow.
       if(world.y<-.43){
-        vec2 foot=(world.xz-vec2(-.2,.436))*vec2(4.8,11.);
+        vec2 foot=(world.xz-vec2(-.10,.35))*vec2(3.,10.);
         c*=1.-.50*exp(-dot(foot,foot));
         float house=length((world.xz-vec2(.26,.06))*vec2(3.4,13.));
         c*=1.-.45*exp(-house*house);
-        float post=length((world.xz-vec2(-.445,.39))*vec2(11.,23.));
+        float post=length((world.xz-vec2(-.632,.39))*vec2(11.,23.));
         c*=1.-.57*exp(-post*post);
         c*=1.-.31*smoothstep(.62,.86,world.z);
         c+=vec3(.34,.064,.016)*exp(-length((world.xz-vec2(.2,.27))*vec2(5.,2.)));
+      }
+      if(world.y<-.50){
+        vec2 q=world.xz;
+        float a=length((q-vec2(-.218,.354))*vec2(8.,17.));
+        float b=length((q-vec2(.018,.354))*vec2(8.,17.));
+        float dog=length((q-vec2(-.418,.323))*vec2(10.,16.));
+        float cat=length((q-vec2(.215,.436))*vec2(10.,16.));
+        float shadow=min(min(a,b),min(dog,cat));
+        c*=1.-.64*exp(-shadow*shadow);
       }
       c=mix(c,vec3(.13,.24,.41),.79*smoothstep(.27,.94,-world.z));
       color=vec4(c,1.);
@@ -474,7 +555,7 @@
         for(int j=0;j<2;j++){
           float side=j==0?1.:-1.;
           float f=clamp(age*.92,0.,1.);
-          vec2 origin=vec2(-.213+side*.075,-.364);
+          vec2 origin=vec2(-.10+side*.118,-.36);
           vec2 q0=mix(origin,vec2(.056,.206),f)+vec2(side*.235*sin(f*3.14159),-.06*sin(f*6.283));
           c+=mix(honey,vec3(1.,.41,.49),float(j))*flare(q-q0,.24)*(1.-smoothstep(.94,1.34,age));
         }
@@ -488,8 +569,8 @@
       }
       // Reflected gold from the brass seat, below the crystal.
       float seat=smoothstep(.55,.62,-q.y)*(1.-smoothstep(.49,.63,abs(q.x)));
-      float band=q.y+1.038-.135*q.x*q.x;
-      float metal=seat*(1.-smoothstep(.044,.049,abs(band)));
+      float band=q.y+1.019-.135*q.x*q.x;
+      float metal=seat*(1.-smoothstep(.021,.027,abs(band)));
       c=mix(c,honey*(.31+.18*cos(q.x*19.)+.57*bell(band-.019,.009)+.31*bell(band+.006,.003)),metal);
       cover=max(cover,metal);
       // Dissolve the outer spray before it reaches the rectangular canvas edge.
