@@ -162,7 +162,11 @@
         ctx.setTransform(w/720,0,0,layer.height/780,0,0);
       }
       if(shells.length>=24)shells.shift();
-      shells.push(newShell());
+      const shell=newShell();
+      shells.push(shell);
+      host.dispatchEvent(new CustomEvent('firework-launch',{
+        detail:{at:shell.start+shell.rise*1000,pan:(shell.x-360)/200}
+      }));
       if(!frameId)frameId=requestAnimationFrame(paint);
     }
     host.title='Chạm để bắn pháo hoa ✦';
