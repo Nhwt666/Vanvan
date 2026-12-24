@@ -19,6 +19,158 @@
     '#globe-btn:has(canvas[data-ready]) img{clip-path:inset(69.5% 0 0)}';
   document.head.appendChild(style);
 
+  // Transparent fireworks layer in the 720 × 780 artwork's coordinate system.
+  // It also runs over the SVG when WebGL2 is unavailable.
+  function installFireworks(){
+    const layer=document.createElement('canvas');
+    layer.className='globe-fireworks';
+    layer.setAttribute('aria-hidden','true');
+    layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7';
+    const ctx=layer.getContext('2d');
+    if(!ctx)return;
+    host.appendChild(layer);
+    const shells=[];
+    const rand=(lo,hi)=>lo+(hi-lo)*Math.random();
+    const tau=Math.PI*2;
+    let frameId=0, lastShape=-1, lastHue=-1;
+    function newShell(){
+      // Keep the whole burst in the upper hemisphere, clear of the characters.
+      const shape=(lastShape+1+Math.floor(rand(0,lastShape<0?6:5)))%6;
+      lastShape=shape;
+      const hue=lastHue<0?rand(0,360):(lastHue+rand(53,307))%360;
+      lastHue=hue;
+      const previous=shells[shells.length-1];
+      let offset=rand(-129,129);
+      if(previous){
+        // Sample uniformly outside a gap around the last launch.
+        const left=Math.max(-129,previous.x-360-93);
+        const right=Math.min(129,previous.x-360+93);
+        offset=rand(-129,129-(right-left));
+        if(offset>=left)offset+=right-left;
+      }
+      const radius=rand(52,Math.min(103,112-.31*Math.abs(offset)));
+      const x=360+offset,y=rand(300-Math.sqrt((241-radius)**2-offset**2),280-radius*.82);
+      const spin=rand(-.45,.45),rotation=rand(0,tau);
+      const colors=[hue,hue+rand(26,132),rand(28,51)];
+      const petals=Math.floor(rand(5,9)),count=Math.round(radius*rand(.87,1.42));
+      const sparks=[];
+      for(let i=0;i<count;i++){
+        const u=i/count;
+        let a=tau*u, r=1, stretch=1;
+        // Peony, double ring, star, willow, flower, pinwheel.
+        switch(shape){
+          case 0: r=Math.sqrt(rand(.025,1)); break;
+          case 1: r=i%3===0?.54:1; stretch=i%3===0?1:.84; break;
+          case 2: {
+            const t=u*10, k=Math.floor(t), f=t-k;
+            const r1=k%2?.43:1,r2=1.43-r1;
+            const dx=r1*(1-f)+r2*f*Math.cos(tau/10),dy=r2*f*Math.sin(tau/10);
+            r=Math.hypot(dx,dy); a=k*tau/10+Math.atan2(dy,dx); break;
+          }
+          case 3: a=rand(.08,Math.PI-.08); r=rand(.54,1); break;
+          case 4: r=.38+.62*Math.abs(Math.cos(a*petals*.5)); break;
+          case 5: r=.15+.85*u; a=i%5*tau/5+u*2.5; break;
+        }
+        a+=shape===3?0:shape===2?Math.PI/2+spin:rotation;
+        r*=radius*rand(.964,1.036);
+        const h=colors[i%9===0?2:shape===1?(i%3===0?1:0):i%4===0?1:0]+rand(-8,8);
+        sparks.push({a,r,stretch,life:rand(.86,1.32),w:rand(1.1,2.5),phase:rand(0,tau),
+          color:'hsl('+h+' 100% 64%)',hot:'hsl('+h+' 100% 88%)'});
+      }
+      return {start:performance.now(),x,y,x0:rand(276,452),rise:rand(.39,.63),bend:rand(-34,34),
+        hue,spin,shape,sparks,radius,gravity:shape===3?122:rand(27,53)};
+    }
+    function glow(x,y,r,color,alpha){
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,color);g.addColorStop(1,'transparent');
+      ctx.globalAlpha=alpha;ctx.fillStyle=g;
+      ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    function drawShell(shell,age){
+      const {x,y,rise,x0,bend,shape,spin,gravity,radius}=shell;
+      const t=age-rise;
+      if(t<.19){
+        for(let i=33;i>=0;i--){
+          const f=(age-i*.0055)/rise;
+          if(f<0||f>1)continue;
+          const px=x0+(x-x0)*f+Math.sin(f*Math.PI)*bend;
+          const py=300+(y-300)*f*(1.65-.65*f);
+          glow(px,py,i===0?12:3.5,'#ffc366',1-i/34);
+          ctx.fillStyle='#fff5d4';ctx.fillRect(px-1.5,py-1.5,3,3);
+        }
+      }
+      if(t<0)return;
+      if(t<.45)glow(x,y,radius*.85,'hsl('+shell.hue+' 100% 62%)',.44*(1-t/.45));
+      if(t<.14)glow(x,y,29,'#fff7c9',1-t/.14);
+      ctx.lineCap='round';
+      for(const p of shell.sparks){
+        const life=t/p.life;
+        if(life>=1)continue;
+        const fade=(1-life*life)*(.83+.17*Math.sin(p.phase+t*24));
+        // Drag decelerates the stars; gravity bends their fading trails.
+        let px,py;
+        ctx.beginPath();
+        for(let j=3;j>=0;j--){
+          const dt=Math.max(0,t-j*(shape===3?.092:.062));
+          const angle=p.a+spin*dt*(shape===5?3:.34);
+          const distance=p.r*(1-Math.exp(-dt*5.2));
+          px=x+distance*Math.cos(angle);
+          py=y-distance*Math.sin(angle)*p.stretch+gravity*dt*dt;
+          ctx.lineTo(px,py);
+        }
+        ctx.strokeStyle=p.color;ctx.lineWidth=p.w;ctx.globalAlpha=fade*.83;ctx.stroke();
+        ctx.fillStyle=p.hot;ctx.globalAlpha=fade;
+        ctx.beginPath();ctx.arc(px,py,p.w,0,tau);ctx.fill();
+        if(p.w>1.85)glow(px,py,7,p.color,fade*.47);
+      }
+    }
+    function paint(now){
+      frameId=0;
+      ctx.clearRect(0,0,720,780);
+      if(isPaused()||!host.isConnected){shells.length=0;return;}
+      ctx.globalCompositeOperation='lighter';
+      for(let i=shells.length-1;i>=0;i--){
+        const s=shells[i],age=Math.max(0,(now-s.start)/1000);
+        if(age>s.rise+1.32){shells.splice(i,1);continue;}
+        if(age<.85){
+          ctx.save();
+          const radius=220+age*108;
+          ctx.globalAlpha=.94*(1-(age/.85)**2)**2;
+          const gold=ctx.createRadialGradient(360,296,radius-21,360,296,radius+21);
+          gold.addColorStop(0,'#ffb32900');
+          gold.addColorStop(.42,'#ffc34f52');
+          gold.addColorStop(.5,'#ffde86');
+          gold.addColorStop(.58,'#ffc34f52');
+          gold.addColorStop(1,'#ffb32900');
+          ctx.fillStyle=gold;
+          ctx.fillRect(0,0,720,620);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.beginPath();ctx.arc(360,296,238,0,tau);ctx.clip();
+        drawShell(s,age);
+        ctx.restore();
+      }
+      if(shells.length)frameId=requestAnimationFrame(paint);
+    }
+    function launch(){
+      if(isPaused())return;
+      const w=Math.round(host.clientWidth*Math.min(window.devicePixelRatio||1,3));
+      if(!w)return;
+      if(layer.width!==w||!frameId){
+        layer.width=w;layer.height=Math.round(w*780/720);
+        ctx.setTransform(w/720,0,0,layer.height/780,0,0);
+      }
+      if(shells.length>=24)shells.shift();
+      shells.push(newShell());
+      if(!frameId)frameId=requestAnimationFrame(paint);
+    }
+    host.title='Chạm để bắn pháo hoa ✦';
+    host.addEventListener('click',launch);
+    return launch;
+  }
+  const launch=installFireworks();
+
   var canvas = document.createElement('canvas');
   canvas.className = 'globe-fx-canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -313,12 +465,10 @@
     }`;
   const shared = `#version 300 es
     precision highp float;
-    uniform float t,age,impact;
+    uniform float t;
     uniform vec2 tilt;
-    float wish(){return smoothstep(.12,1.4,age)*(1.-smoothstep(3.8,5.6,age));}
-    float wave(){return exp(-impact*1.25);}
     vec3 turn(vec3 v){
-      float u=tilt.x*.32+.046*sin(.39*t)+.08*wave()*sin(impact*9.);
+      float u=tilt.x*.32+.046*sin(.39*t);
       float a=tilt.y*.105;
       v.xz=mat2(cos(u),sin(u),-sin(u),cos(u))*v.xz;
       v.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*v.yz;
@@ -344,7 +494,7 @@
         float y=.28+.14*sin(f)+.16*x+.08*u+.055*cos(f*1.9+u);
         float d=q.y-y;
         float veil=exp(-abs(d)*(d<0.?48.:6.8))*(.76+.11*sin(x*95.+f*4.)+.06*sin(x*161.-t));
-        col+=mix(vec3(.028,.52,.372),vec3(.32,.07,.35),.5+.5*sin(f+u*2.))*veil*(.84+.46*wish());
+        col+=mix(vec3(.028,.52,.372),vec3(.32,.07,.35),.5+.5*sin(f+u*2.))*veil*.84;
       }
       for(int i=0;i<2;i++){
         vec2 s=q*(i==0?19.:40.),g=floor(s);
@@ -358,7 +508,7 @@
         vec2 tail=q-vec2(.81-.87*progress,.61-.31*progress);
         tail.y-=.356*tail.x;
         float trail=exp(-abs(tail.y)*185.-abs(tail.x)*8.)*step(0.,tail.x);
-        col+=vec3(.92,.84,.62)*(trail+exp(-length(tail)*57.))*(1.-wish());
+        col+=vec3(.92,.84,.62)*(trail+exp(-length(tail)*57.));
       }
       vec2 moon=q-vec2(-.367,.46);
       float r=length(moon);
@@ -417,21 +567,10 @@
       c=mix(c,vec3(.13,.24,.41),.79*smoothstep(.27,.94,-world.z));
       color=vec4(c,1.);
     }`;
-  // Points share the mesh depth buffer. Snow lifts into a luminous traced heart.
+  // Points share the mesh depth buffer.
   const particles=[...lights];
   for(let i=0;i<900;i++)particles.push(random()*2-1,random(),random()*1.58-.76,.009+random()**4*.029,1,.96,.87,random()*TAU);
   for(let i=0;i<22;i++)particles.push(.39,i/22,-.165,-.11,.86,.82,.92,random()*TAU);
-  // C and V are tiny chains of stars inside the larger heart.
-  function monogram(x,y,i){
-    particles.push(x,y,.12,-1,1,.84,.51,i);
-  }
-  for(let i=0;i<32;i++){
-    const a=.24*Math.PI+1.52*Math.PI*i/31;
-    monogram(-.09+.039*Math.cos(a),.052*Math.sin(a),i/32);
-    monogram(.09+.08*(i/31-.5),.104*Math.abs(i/15.5-1)-.052,1+i/32);
-    const u=TAU*i/32;
-    monogram(.026*Math.sin(u)**3,.003+.00165*(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u)),2+i/32);
-  }
   const flakesVS=shared+`
     layout(location=0) in vec4 data;
     layout(location=1) in vec4 meta;
@@ -446,11 +585,6 @@
       if(gl_VertexID<bulbs){
         mode=1.;
         tint=vec4(meta.rgb,.84+.15*sin(t*3.+seed*7.));
-      }else if(size<-.5){
-        float appear=smoothstep(1.18,1.98,age)*(1.-smoothstep(3.7,4.55,age));
-        v.xy+=vec2(.055,.476);
-        tint=vec4(seed>1.99?vec3(1.,.35,.39):meta.rgb,appear);
-        size=.018+.001*sin(t*5.+seed*8.);
       }else if(size<0.){
         float f=fract(v.y+t*.135);
         v=vec3(.39+.15*f+.028*sin(t*1.6+f*9.),.122+.34*f,-.165);
@@ -461,16 +595,8 @@
         float speed=.059+.087*fract(seed*17.);
         v.y=1.06-1.9*fract(v.y+t*speed);
         v.x+=.056*sin(seed+t+v.y*3.);
-        float a=seed*9.+impact*4.;
-        v.xy+=vec2(cos(a),sin(a)+.7)*.81*impact*exp(-impact*1.43);
         float alpha=(.50+.33*cos(t*2.+seed))*smoothstep(-.79,-.51,v.y);
-        float k=wish()*step(float(gl_VertexID-bulbs),306.);
-        float u=seed;
-        vec2 heart=vec2(pow(abs(sin(u)),3.)*sign(sin(u)),(13.*cos(u)-5.*cos(2.*u)-2.*cos(3.*u)-cos(4.*u))/16.);
-        vec3 target=vec3(.055,.462,.12)+vec3(heart*(.247+.011*sin(t*5.)+.014*cos(seed*314.)),.026*sin(a));
-        v=mix(v,target,k);
-        size=mix(size,.016+.019*fract(seed*33.),k);
-        tint=vec4(mix(meta.rgb,vec3(1.,.43+.5*fract(seed*15.),.42),k),mix(alpha,.97,k));
+        tint=vec4(meta.rgb,alpha);
       }
       gl_Position=project(turn(v));
       gl_PointSize=max(1.,size*dim*.5);
@@ -498,7 +624,6 @@
       vec2 q=(p*vec2(360.,390.)-vec2(0.,94.))/250.;
       float r=length(q),d=r-1.,a=atan(q.y,q.x);
       vec3 honey=vec3(1.,.74,.36),ice=vec3(.54,.86,1.);
-      float pulse=wave();
       vec3 outer=mix(ice,honey,.54+.45*cos(a*2.-t*.25))*bell(d,.087)*.26;
       vec3 c=vec3(0.);
       if(r<1.01){
@@ -524,7 +649,6 @@
         c+=vec3(.81,.93,1.)*arc*(1.-smoothstep(.895,.982,r))*.56;
         c+=ice*.22*bell(r-.915,.019)*smoothstep(.1,.83,q.x-q.y);
         c+=honey*.12*bell(r-.89,.018)*smoothstep(.34,.93,-q.y);
-        c+=.17*vec3(.98,.50,.28)*wish()*exp(-length(q-vec2(.04,.44))*4.);
       }
       float cover=1.-smoothstep(.994,1.004,r);
       c*=cover;
@@ -549,24 +673,6 @@
       float ang=-.68+.13*sin(t*.7)-tilt.x*.12;
       c+=flare(q-.982*vec2(cos(ang),sin(ang)),.26)*vec3(1.,.94,.76);
       c+=flare(q-vec2(-.63,.765),.18)*vec3(.94,.98,1.);
-      c+=honey*(bell(r-.30-1.45*impact,.019)*.66+bell(r-.30-1.45*impact,.10)*.2)*pulse;
-      // Twin sparks leave the scarves and meet over the roof.
-      if(age<1.4){
-        for(int j=0;j<2;j++){
-          float side=j==0?1.:-1.;
-          float f=clamp(age*.92,0.,1.);
-          vec2 origin=vec2(-.10+side*.118,-.36);
-          vec2 q0=mix(origin,vec2(.056,.206),f)+vec2(side*.235*sin(f*3.14159),-.06*sin(f*6.283));
-          c+=mix(honey,vec3(1.,.41,.49),float(j))*flare(q-q0,.24)*(1.-smoothstep(.94,1.34,age));
-        }
-      }
-      if(impact<2.5){
-        float id=floor(a*19.);
-        float k=fract(sin(id*51.)*1761.);
-        float radius=.76+(.34+.355*k)*(1.-exp(-impact*2.));
-        float drift=(id+.45)/19.;
-        c+=honey*flare(q-radius*vec2(cos(drift),sin(drift)),.035+.105*k)*pulse*2.;
-      }
       // Reflected gold from the brass seat, below the crystal.
       float seat=smoothstep(.55,.62,-q.y)*(1.-smoothstep(.49,.63,abs(q.x)));
       float band=q.y+1.019-.135*q.x*q.x;
@@ -597,13 +703,11 @@
       });
     }
     const loc=name=>gl.getUniformLocation(program,name);
-    const clock=loc('t'),look=loc('tilt'),elapsed=loc('age'),hit=loc('impact'),dim=loc('dim'),bulbs=loc('bulbs');
+    const clock=loc('t'),look=loc('tilt'),dim=loc('dim'),bulbs=loc('bulbs');
     return function(){
       gl.useProgram(program);
       gl.bindVertexArray(vao);
       gl.uniform1f(clock,time);
-      gl.uniform1f(elapsed,age);
-      gl.uniform1f(hit,impact);
       gl.uniform2f(look,tilt.x,tilt.y);
       if(dim)gl.uniform1f(dim,size);
       if(bulbs)gl.uniform1i(bulbs,lights.length/8);
@@ -620,7 +724,7 @@
     texture=gl.createTexture();
     depth=gl.createRenderbuffer();
   }
-  let size=0,time=0,age=10,impact=10;
+  let size=0,time=0;
   const tilt={x:0,y:0},targetTilt={x:0,y:0};
   let running=false,raf=0,last=0,inView=true;
   function isPaused(){
@@ -676,8 +780,6 @@
     const dt=Math.max(0,Math.min((now-last)/1000,.1));
     last=now;
     time+=dt;
-    age+=dt;
-    impact+=dt;
     tilt.x+=(targetTilt.x-tilt.x)*(1-Math.exp(-dt*5));
     tilt.y+=(targetTilt.y-tilt.y)*(1-Math.exp(-dt*5));
     draw();
@@ -695,29 +797,20 @@
   }
   function syncState(){
     if(shouldRun())start();
-    else { stop(); if(isPaused()){age=impact=10; draw();} }
-  }
-  function pulse(){
-    if(isPaused() || impact<.42)return;
-    impact=0;
-    // More taps stir the snow without tearing down the constellation.
-    if(age>5.55)age=0;
-    else if(age>2.8 && age<3.8)age=2.8;
+    else { stop(); if(isPaused()){draw();} }
   }
   try{init();}catch(error){canvas.remove();console.warn(error);return;}
-  host.title = host.title || 'Chạm để thắp sáng chòm sao của chúng mình ✦';
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();delete canvas.dataset.ready;size=0;});
   canvas.addEventListener('webglcontextrestored',()=>{init();resize();syncState();});
-  /* pointer tilt + click burst */
+  /* pointer tilt */
   host.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch' && !e.isPrimary) return;
+    if (e.pointerType === 'touch') return;
     var r = host.getBoundingClientRect();
     if (!r.width || !r.height) return;
     targetTilt.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
     targetTilt.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
   }, {passive:true});
   host.addEventListener('pointerleave', function () { targetTilt.x = 0; targetTilt.y = 0; }, {passive:true});
-  host.addEventListener('click', pulse);
 
   /* pause/resume when classes change, tab hidden, or off-screen */
   var mo = new MutationObserver(syncState);
@@ -745,7 +838,7 @@
     else if (prefersReduce.addListener) prefersReduce.addListener(onPref);
   }
 
-  window.__noelGlobeFX = {canvas: canvas, pulse: pulse, refresh: function () { size = 0; resize(); }};
+  window.__noelGlobeFX = {canvas: canvas, pulse: launch, refresh: function () { size = 0; resize(); }};
 
 
   // First paint as soon as layout settles; setTimeout bypasses initial font/layout jitter.
