@@ -415,7 +415,9 @@
       oval(x+j*.033,f+.058+drop,z+.081-.005*j*j,.027,.034,.021,hair);
     }
     eyes(x,f-.014,z+.106,.039,.014);
+    rig[0]+=50;
     smile(x,f-.044,z+.107);
+    rig[0]-=50;
     // Rolled hat with contrasting rib knit and a snowy pompom.
     oval(x,f+.078,z,.116,.078,.103,wool);
     cone(x,f+.052,z,.125,.122,.048,wool,24);
@@ -554,15 +556,17 @@
       bool girl=actor==1., boy=actor==2., dog=actor==3., cat=actor==4.;
       vec3 pivot=rig.yzw;
       float phase=t*(1.85+.13*actor)+actor*3.7;
-      float breath=.005*sin(phase);
-      float beat=mod(t,13.);
-      float lean=smoothstep(2.,4.,beat)*(1.-smoothstep(7.,9.,beat));
+      float breath=(girl||boy)?0.:.005*sin(phase);
       float wash=mod(t,9.7);
       float paw=smoothstep(.9,1.55,wash)*(1.-smoothstep(4.35,4.92,wash));
       float groom=smoothstep(1.48,1.91,wash)*(1.-smoothstep(3.94,4.32,wash));
       float lick=.5+.5*sin(10.*wash);
       vec3 q=p-pivot;
-      if(part==3.){
+      if(part==6.){
+        float grin=smoothstep(.25,.95,sin(.96*t+actor*2.));
+        q.y+=.004*grin*min(1.,abs(q.x)/.015);
+        q.x*=1.+.18*grin;
+      }else if(part==3.){
         float k=smoothstep(-.14,-.04,q.y);
         q.x+=k*(dog?.034*sin(8.*t)*(.6+.4*cos(1.6*t)):.014*sin(2.4*t));
         q.z+=k*.024*sin(t*(dog?7.:1.8));
@@ -573,34 +577,26 @@
           float blink=mod(t+actor*1.27,3.1+.31*actor);
           float shut=1.-smoothstep(0.,.135,abs(blink-.15));
           if(cat)shut=max(shut,groom);
-          if(girl)shut=max(shut,smoothstep(4.1,4.6,beat)*(1.-smoothstep(6.4,6.9,beat)));
           float eye=girl||boy?-.014:0.;
           q.y=eye+(q.y-eye)*(1.-.86*shut);
           q.z+=.007*shut;
-          q.x+=.003*sin(phase*.69)+(girl?.005:boy?-.005:0.)*lean;
+          if(dog||cat)q.x+=.003*sin(phase*.69);
         }
         if(part==5.){
           q.y=-.036+(q.y+.036)*groom*(.24+.76*lick);
           q.z=mix(.04,q.z,groom);
         }
-        if(girl){
-          q.xy=swivel(-.31*lean+.023*sin(phase*.62))*q.xy;
-          q+=vec3(.046,-.058,.071)*lean;
-        }else if(boy){
-          q.xy=swivel(.085*lean+.02*sin(phase*.6))*q.xy;
-          q.z-=.04*lean;
-        }else if(cat){
+        if(cat){
           q.yz=swivel(groom*(.12+.1*lick))*q.yz;
           q.y-=.006*groom*lick;
           q.xy=swivel(-.11*groom)*q.xy;
-        }else{
+        }else if(dog){
           q.xy=swivel(.19*pow(.5+.5*sin(t*1.2),4.)-.035)*q.xy;
         }
         q.y+=breath;
       }else{
         float weight=smoothstep(-.21,-.09,q.y);
         q.y+=breath*weight;
-        if(girl)q+=vec3(.026,-.024,.04)*lean*weight;
       }
       return pivot+q;
     }
