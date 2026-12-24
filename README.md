@@ -13,7 +13,8 @@ Trang được khóa bằng **ngày sinh 8 chữ số** (không lưu trong repo)
 
 ## Vài nét về bản Noel
 
-- **Cửa vào** (`index.html`): giao diện đêm thông, quả cầu tuyết động, tuyết rơi, nhập ngày sinh 8 chữ số; sai sẽ báo lỗi và tạm khóa 15 giây sau 5 lần thử; tôn trọng `prefers-reduced-motion`.
+- **Cửa vào** (`index.html`): giao diện đêm thông, quả cầu pha lê động, tuyết rơi, nhập ngày sinh 8 chữ số; sai sẽ báo lỗi và tạm khóa 15 giây sau 5 lần thử; tôn trọng `prefers-reduced-motion`.
+- **Quả cầu pha lê WebGL2** (`assets/noel/globe-fx.js`): lớp hiệu ứng GPU phủ lên `globe.svg` — lõi tuyết xoáy 3D, bokeh, tinh thể lấp lánh, viền thủy tinh tán sắc quét sáng, sao băng, bụi vàng/hồng/băng quay quanh quỹ đạo, nghiêng theo con trỏ và **chạm để bung `crystal burst`** (vòng sáng + sao flare). Tự dừng khi tắt chuyển động, ẩn tab hoặc cuộn khỏi khung; nếu trình duyệt không có WebGL2 sẽ quay về SVG động gốc.
 - **Lá thư mùa đông**: phong bì sáp đỏ, mở ra lá thư 6 đoạn; có nhạc chime nhỏ khi mở.
 - **Cây thông 24 điều thương**: 21 quả cầu (điều thương 01–21) và 3 món quà dưới gốc cây (22–24). Tiến độ được lưu trong `localStorage`; có nút mở ngẫu nhiên và mở lại điều đã xem.
 - **Kho kỉ niệm**: giới thiệu 3 thẻ phiên bản (20/10 lưu trữ · 24/12 hiện tại · một mùa nữa đang chờ).
@@ -27,7 +28,7 @@ index.html                  # Cửa vào Noel + nội dung đã mã hóa
 assets/
   bouquet.webp, garden-*.webp   # Hình ảnh bản 20/10
   kho/cover-20-10.webp, cover-noel.webp
-  noel/                     # Font tự host, favicon, grain, globe.svg, tree.svg, wreath.svg
+  noel/                     # Font tự host, favicon, grain, globe.svg, globe-fx.js, tree.svg, wreath.svg
 kho/
   index.html                # Kho kỉ niệm
   20-10/index.html          # Bản lưu 20/10 (gate + nội dung đã mã hóa)
@@ -63,6 +64,7 @@ Dự án được triển khai tự động lên Vercel từ nhánh `main` của
 ## Ghi chú bảo trì
 
 - `index.html` và `kho/20-10/index.html` là **bản build đã mã hóa**; đừng sửa trực tiếp nội dung trang đã giải mã trong đó. Giữ bản nguồn riêng trong workspace `work/` (không đưa lên repo).
+- Hiệu ứng cầu pha lê dùng chung cho cả cửa vào (`.globe-rig`) và hero Noel (`#globe-btn`); file `globe-fx.js` tự gắn canvas, tự canh lại kích thước và tự tạm dừng theo class `html.motion-off` (gate) / `body.motion-paused` (trang Noel) cùng khóa `vanvan:motion`. Canvas có `aria-hidden`, `pointer-events:none`; ảnh SVG vẫn giữ alt/fallback.
 - Khi thêm phiên bản mới: tạo thư mục `kho/<tên-phiên-bản>/`, thêm thẻ vào `kho/index.html`, cập nhật `assets/kho/` và mục "Kho kỉ niệm" ở trang chính.
 - Mã hóa: PBKDF2-SHA-256 310.000 vòng (16-byte salt) → AES-256-GCM (12-byte IV, 128-bit tag); mật khẩu là 8 chữ số ngày sinh.
 - Bản 20/10 là ảnh chụp bảo tồn: chỉ khác bản gốc ở đường dẫn asset tuyệt đối, ribbon điều hướng, lưu khóa phiên và bản vá nhỏ để nút nhạc hoạt động khi tự mở khóa.
