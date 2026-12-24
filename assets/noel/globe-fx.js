@@ -223,12 +223,13 @@
   }
   const rgb = c => [(c>>16)/255, ((c>>8)&255)/255, (c&255)/255];
   const snow = 0xf0f8ff, brass = 0xd19449, timber = 0x692f26, dark = 0x271b25;
+  let rig=[0,0,0,0];
   function face(a,b,c,color,d,gain=1) {
     const u=b.map((x,i)=>x-a[i]), v=c.map((x,i)=>x-a[i]);
     let nx=u[1]*v[2]-u[2]*v[1], ny=u[2]*v[0]-u[0]*v[2], nz=u[0]*v[1]-u[1]*v[0];
     const len=Math.hypot(nx,ny,nz)||1;
     const attr=[nx/len,ny/len,nz/len,...rgb(color),gain];
-    for (const p of d?[a,b,c,a,c,d]:[a,b,c]) mesh.push(...p,...attr);
+    for (const p of d?[a,b,c,a,c,d]:[a,b,c]) mesh.push(...p,...attr,...rig);
   }
   function box(x,y,z,w,h,l,col,angle=0,gain=1) {
     const cs=Math.cos(angle),sn=Math.sin(angle);
@@ -362,17 +363,20 @@
   // Four little portraits face the glass. Coordinates are relative to the snow.
   const cream=0xffe9bd, cocoa=0x32192a, blush=0xf17b7c, fur=0xb76329;
   function eyes(x,y,z,gap,r) {
+    rig[0]+=10;
     for (const side of [-1,1]) {
       const cx=x+side*gap;
       oval(cx,y,z,r,1.26*r,.58*r,0x140f1c);
       oval(cx-r*.28,y+r*.46,z+r*.54,r*.36,r*.36,r*.15,snow,1.4);
     }
+    rig[0]-=10;
   }
   function smile(x,y,z) {
     for(let i=-3;i<=3;i++)oval(x+i*.0048,y+i*i*.00091,z,.0048,.0048,.005,0x591e28);
   }
   function person(x,h,girl) {
     const z=.35,y=floor(x,z),f=y+h;
+    rig=[girl?1:2,x,f,z];
     const coat=girl?0xc3123c:0x075956, wool=girl?0xffedc7:0xbf1732;
     const hair=girl?0x572425:0x251421, scarf=girl?cream:0xf9b43c;
     for(const s of [-1,1]){
@@ -390,6 +394,7 @@
     oval(x,f-.089,z,.088,.029,.084,scarf);
     box(x-.036,f-.128,z+.079,.036,.078,.015,scarf,-.22);
     box(x-.043,f-.154,z+.09,.036,.009,.006,coat,-.22);
+    rig[0]+=10;
     // Hair behind the ears and rounded fringe over the forehead.
     oval(x,f+.004,z-.009,.116,.112,.099,hair);
     for(const s of [-1,1]){
@@ -418,20 +423,26 @@
   }
   function pet(x,cat){
     const z=cat?.436:.323,y=floor(x,z),f=y+.16,side=cat?1:-1;
+    rig=[cat?4:3,x,f,z];
     const coat=cat?0xf69634:0xffdc9b;
     oval(x,y+.071,z,.061,.071,.059,coat);
     oval(x,y+.064,z+.024,.044,.053,.042,cream);
+    rig[0]+=30;
     // Seated haunches, paws and a curled tail.
     for(let j=0;j<8;j++){
       const u=j/7;
       oval(x+side*(.048+.052*Math.sin(u*1.9)),y+.025+.09*u*u,z-.015,.019,.024,.021,j>5?cream:coat);
     }
+    rig[0]-=30;
     for(const s of [-1,1]){
       oval(x+s*.047,y+.033,z,.028,.031,.037,coat);
+      if(cat && s===1)rig[0]=44;
       oval(x+s*.025,y+.022,z+.04,.021,.022,.033,cream);
+      rig[0]=cat?4:3;
     }
     cone(x,y+.086,z,.056,.053,.023,cat?0xc71434:0x066962);
     oval(x,y+.088,z+.064,.011,.011,.01,0xffc441,1.4);
+    rig[0]+=10;
     oval(x,f,z,.083,.07,.073,coat);
     for(const s of [-1,1]){
       if(cat){
@@ -448,11 +459,16 @@
     oval(x,f-.026,z+.064,.035,.023,.019,cream);
     oval(x,f-.017,z+.081,.012,.009,.007,cat?0x9c3543:cocoa);
     if(!cat)oval(x,f-.044,z+.079,.01,.013,.006,0xef6375);
+    if(cat){
+      rig[0]=54;
+      oval(x+.01,f-.048,z+.086,.011,.017,.006,0xff5170);
+    }
   }
   person(-.218,.28,true);
   person(.018,.308,false);
   pet(-.418,false);
   pet(.215,true);
+  rig=[0,0,0,0];
   for(let i=0;i<14;i++){
     const z=.17+i*.053,x=.108+.091*Math.sin(i*.42)+.028*(i%2?1:-1);
     oval(x,floor(x,z),z,.018,.004,.029,0x91aeba);
@@ -525,6 +541,66 @@
     layout(location=0) in vec3 pos;
     layout(location=1) in vec3 normal;
     layout(location=2) in vec4 albedo;
+    // Each rigid part shares its character's neck pivot.
+    layout(location=3) in vec4 rig;
+    mat2 swivel(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+    vec3 idle(vec3 p){
+      if(rig.x==0.)return p;
+      float actor=mod(rig.x,10.), part=floor(rig.x/10.);
+      bool girl=actor==1., boy=actor==2., dog=actor==3., cat=actor==4.;
+      vec3 pivot=rig.yzw;
+      float phase=t*(1.85+.13*actor)+actor*3.7;
+      float breath=.005*sin(phase);
+      float beat=mod(t,13.);
+      float lean=smoothstep(2.,4.,beat)*(1.-smoothstep(7.,9.,beat));
+      float wash=mod(t,9.7);
+      float paw=smoothstep(.9,1.55,wash)*(1.-smoothstep(4.35,4.92,wash));
+      float groom=smoothstep(1.48,1.91,wash)*(1.-smoothstep(3.94,4.32,wash));
+      float lick=.5+.5*sin(10.*wash);
+      vec3 q=p-pivot;
+      if(part==3.){
+        float k=smoothstep(-.14,-.04,q.y);
+        q.x+=k*(dog?.034*sin(8.*t)*(.6+.4*cos(1.6*t)):.014*sin(2.4*t));
+        q.z+=k*.024*sin(t*(dog?7.:1.8));
+      }else if(part==4.){
+        q+=paw*vec3(-.014,.073,.058);
+      }else if(part>=1.){
+        if(part==2.){
+          float blink=mod(t+actor*1.27,3.1+.31*actor);
+          float shut=1.-smoothstep(0.,.135,abs(blink-.15));
+          if(cat)shut=max(shut,groom);
+          if(girl)shut=max(shut,smoothstep(4.1,4.6,beat)*(1.-smoothstep(6.4,6.9,beat)));
+          float eye=girl||boy?-.014:0.;
+          q.y=eye+(q.y-eye)*(1.-.86*shut);
+          q.z+=.007*shut;
+          q.x+=.003*sin(phase*.69)+(girl?.005:boy?-.005:0.)*lean;
+        }
+        if(part==5.){
+          q.y=-.036+(q.y+.036)*groom*(.24+.76*lick);
+          q.z=mix(.04,q.z,groom);
+        }
+        if(girl){
+          q.xy=swivel(-.31*lean+.023*sin(phase*.62))*q.xy;
+          q+=vec3(.046,-.058,.071)*lean;
+        }else if(boy){
+          q.xy=swivel(.085*lean+.02*sin(phase*.6))*q.xy;
+          q.z-=.04*lean;
+        }else if(cat){
+          q.yz=swivel(groom*(.12+.1*lick))*q.yz;
+          q.y-=.006*groom*lick;
+          q.xy=swivel(-.11*groom)*q.xy;
+        }else{
+          q.xy=swivel(.19*pow(.5+.5*sin(t*1.2),4.)-.035)*q.xy;
+        }
+        q.y+=breath;
+      }else{
+        float weight=smoothstep(-.21,-.09,q.y);
+        q.y+=breath*weight;
+        if(girl)q+=vec3(.026,-.024,.04)*lean*weight;
+      }
+      return pivot+q;
+    }
+
     out vec3 tint;
     out vec3 world;
     void main(){
@@ -532,8 +608,8 @@
       float key=max(dot(n,normalize(vec3(-.55,.79,.4))),0.);
       tint=albedo.rgb*(vec3(.46,.53,.71)+vec3(.46,.41,.34)*key);
       if(albedo.a>1.)tint=albedo.rgb*albedo.a;
-      world=pos;
-      gl_Position=project(turn(pos));
+      world=idle(pos);
+      gl_Position=project(turn(world));
     }`;
   const meshFS=shared+`
     in vec3 tint;
@@ -717,7 +793,7 @@
   let sky,village,flakes,lens,target,texture,depth;
   function init(){
     sky=pipeline(screenVS,skyFS);
-    village=pipeline(meshVS,meshFS,mesh,[3,3,4]);
+    village=pipeline(meshVS,meshFS,mesh,[3,3,4,4]);
     flakes=pipeline(flakesVS,flakesFS,particles,[4,4]);
     lens=pipeline(screenVS,glassFS);
     target=gl.createFramebuffer();
