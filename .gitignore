@@ -33,3 +33,7 @@ Thumbs.db
 .cache/
 *.pyc
 __pycache__/
+
+# Local build previews
+_preview*.html
+*.private.html
