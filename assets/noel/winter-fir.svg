@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800">
+<defs>
+  <linearGradient id="fir" x2="0" y2="1">
+    <stop stop-color="#103e34"/><stop offset=".8" stop-color="#28715b"/><stop offset="1" stop-color="#398169"/>
+  </linearGradient>
+  <g id="bough">
+    <path fill="#0a312b" transform="translate(0 9)" d="M0 0 Q-110 165 -300 226 Q-263 244 -182 224 Q-190 235 -202 245 Q-148 251 -82 232 L-94 249 Q-39 251 0 263 Q39 251 94 249 L82 232 Q148 251 202 245 Q190 235 182 224 Q263 244 300 226 Q110 165 0 0"/>
+    <path fill="url(#fir)" stroke="#6bb192" stroke-width="1.2" d="M0 0 Q-110 165 -300 226 Q-263 244 -182 224 Q-190 235 -202 245 Q-148 251 -82 232 L-94 249 Q-39 251 0 263 Q39 251 94 249 L82 232 Q148 251 202 245 Q190 235 182 224 Q263 244 300 226 Q110 165 0 0"/>
+    <g id="spray" fill="none" stroke="#9bd5ae" stroke-width="1.6" opacity=".52" stroke-linecap="round">
+      <path d="M-274 226 Q-208 218 -119 161 M-240 219 l19 -17 M-224 214 l26 1 M-198 204 l16 -19 M-178 194 l24 1 M-154 238 Q-98 220 -62 185 M-128 228 l14 -20 M-111 219 l21 -2 M-65 240 l22 -18"/>
+    </g>
+    <use href="#spray" transform="scale(-1 1)"/>
+    <path d="M-287 227 Q-248 238 -187 223 M-189 242 Q-135 246 -85 230 M85 230 Q135 246 189 242 M187 223 Q248 238 287 227" fill="none" stroke="#b5dbc2" stroke-width="2"/>
+  </g>
+  <path id="spark" fill="#ffdfa4" d="M0 -10 Q1 -1 7 0 Q1 1 0 10 Q-1 1 -7 0 Q-1 -1 0 -10"/>
+</defs>
+<ellipse cx="320" cy="764" rx="136" ry="11" fill="#001b16" opacity=".48"/>
+<path fill="#754534" d="M300 620h40v105h-40z"/>
+<path fill="#943748" stroke="#deb875" stroke-width="2" d="M240 678h160l-18 76q-62 11 -124 0z"/>
+<path fill="#76283a" d="M246 690h148l-4 17H250z"/>
+<rect x="231" y="669" width="178" height="27" rx="7" fill="#bf5360" stroke="#fad9a0" stroke-width="3"/>
+<path d="M260 744q60 9 120 0" stroke="#e9b976" fill="none" stroke-width="2"/>
+<path fill="#f6cf93" d="M320 738q-23-15-11-23q6-3 11 4q5-7 11-4q12 8-11 23"/>
+<path fill="#134738" d="M320 93 L109 601 Q320 696 531 601Z"/>
+<g transform="translate(320 0)">
+  <use href="#bough" transform="translate(0 393) scale(1 1.05)"/>
+  <use href="#bough" transform="translate(0 319) scale(.85 .97)"/>
+  <use href="#bough" transform="translate(0 252) scale(.71 .87)"/>
+  <use href="#bough" transform="translate(0 192) scale(.57 .76)"/>
+  <use href="#bough" transform="translate(0 130) scale(.43 .66)"/>
+  <use href="#bough" transform="translate(0 76) scale(.30 .52)"/>
+</g>
+<g stroke="#ecc681" stroke-width="2" fill="none">
+  <path id="garland" d="M246 185 Q320 244 394 185 M214 270 Q320 338 426 270 M174 355 Q320 431 466 355 M132 439 Q320 523 508 439 M91 529 Q320 618 549 529"/>
+  <use href="#garland" stroke="#ffe7b2" stroke-linecap="round" stroke-width="6" stroke-dasharray=".1 23"/>
+</g>
+<g fill="#f6ca7c" stroke="#ffeac3" stroke-linejoin="round" stroke-width="3">
+  <path d="M320 15 L336 52 L378 56 L346 84 L356 125 L320 103 L284 125 L294 84 L262 56 L304 52Z"/>
+  <path fill="#fff0c7" stroke="none" d="M320 15V74L304 52 M378 56L320 74L346 84 M356 125L320 74V103 M284 125L320 74L294 84 M262 56L320 74L304 52"/>
+</g>
+<circle cx="320" cy="74" r="7" fill="#c65356"/>
+<use href="#spark" x="238" y="105"/><use href="#spark" x="407" y="63"/>
+<use href="#spark" x="167" y="286"/><use href="#spark" x="487" y="309"/>
+<use href="#spark" x="86" y="432"/><use href="#spark" x="576" y="501"/>
+</svg>
