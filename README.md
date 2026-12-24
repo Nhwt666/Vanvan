@@ -16,7 +16,7 @@ Trang được khóa bằng **ngày sinh 8 chữ số** (không lưu trong repo)
 - **Cửa vào** (`index.html`): giao diện đêm thông, quả cầu pha lê động, tuyết rơi, nhập ngày sinh 8 chữ số; sai sẽ báo lỗi và tạm khóa 15 giây sau 5 lần thử; tôn trọng `prefers-reduced-motion`.
 - **Quả cầu pha lê WebGL2** (`assets/noel/globe-fx.js`): lớp hiệu ứng GPU phủ lên `globe.svg` — lõi tuyết xoáy 3D, bokeh, tinh thể lấp lánh, viền thủy tinh tán sắc quét sáng, sao băng, bụi vàng/hồng/băng quay quanh quỹ đạo, nghiêng theo con trỏ và **chạm để bung `crystal burst`** (vòng sáng + sao flare). Tự dừng khi tắt chuyển động, ẩn tab hoặc cuộn khỏi khung; nếu trình duyệt không có WebGL2 sẽ quay về SVG động gốc.
 - **Lá thư mùa đông**: phong bì sáp đỏ, mở ra lá thư 6 đoạn; có nhạc chime nhỏ khi mở.
-- **Cây thông 24 điều thương**: 21 quả cầu không đánh số — chạm vào một quả, quả ấy rụng xuống, vỡ thành mảnh pha lê rồi hiện ra một lá thư nhỏ (lời dặn dò, lời yêu; không hẹn gặp). 3 hộp quà dưới gốc cây là **3 khung ảnh + 3 khung video template** đang chờ media thật (xem `assets/noel/media/README.md`). Tiến độ được lưu trong `localStorage`; quả đã hái vẫn bấm lại để xem thư, có nút hái ngẫu nhiên.
+- **Cây thông 24 điều thương**: cây thông 2D minh hoạ (`assets/noel/winter-fir.svg`) với **21 quả cầu không đánh số** — mỗi quả là một lá thư nhỏ: chạm vào, quả rụng xuống, vỡ thành mảnh pha lê rồi hiện lá thư (lời dặn dò, lời yêu; không hẹn gặp). Quả đã hái **vẫn ở trên cây**, có thêm móc sao vàng nhỏ ở góc và bấm lại để đọc lại (hiệu ứng rơi/vỡ chạy lại, không tăng số đếm). **3 hộp quà dưới gốc cây** là **3 khung ảnh + 3 khung video template** đang chờ media thật (xem `assets/noel/media/README.md`); 21 lá thư + 3 món quà = 24 điều thương. Tiến độ lưu trong `localStorage`; có nút hái ngẫu nhiên.
 - **Kho kỉ niệm**: giới thiệu 3 thẻ phiên bản (20/10 lưu trữ · 24/12 hiện tại · một mùa nữa đang chờ).
 - **Âm thanh**: nhạc hộp Giáng sinh tổng hợp bằng Web Audio (không tải file âm thanh); nút bật/tắt, thanh âm lượng; tự bật sau khi mở khóa nếu trình duyệt cho phép, và bật ở lần chạm đầu tiên nếu bị chặn autoplay.
 - **Chuyển động**: nút tạm dừng/bật lại; lựa chọn được nhớ qua `vanvan:motion`; khi tắt, tuyết dừng, quả cầu được đóng băng thành ảnh tĩnh.
@@ -28,7 +28,7 @@ index.html                  # Cửa vào Noel + nội dung đã mã hóa
 assets/
   bouquet.webp, garden-*.webp   # Hình ảnh bản 20/10
   kho/cover-20-10.webp, cover-noel.webp
-  noel/                     # Font tự host, favicon, grain, globe.svg, globe-fx.js, tree.svg, wreath.svg, media/ (khung ảnh & video)
+  noel/                     # Font tự host, favicon, grain, globe.svg, globe-fx.js, winter-fir.svg (cây chính), nordmann.png & tree.svg (bản cũ), wreath.svg, media/ (khung ảnh & video)
 kho/
   index.html                # Kho kỉ niệm
   20-10/index.html          # Bản lưu 20/10 (gate + nội dung đã mã hóa)
